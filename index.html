@@ -1,0 +1,1272 @@
+<!DOCTYPE html>
+
+<html>
+<head>
+    <meta charset="utf-8">
+    <title></title>
+</head>
+<body>
+    
+</body>
+</html>
+
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="theme-color" content="#58cc02" />
+  <title>Eason学英语 Pro · 多邻国风闯关</title>
+  <style>
+    :root {
+      --green: #58cc02;
+      --green-dark: #46a302;
+      --blue: #1cb0f6;
+      --blue-dark: #1899d6;
+      --orange: #ff9600;
+      --orange-dark: #e08600;
+      --red: #ff4b4b;
+      --red-dark: #ea2b2b;
+      --purple: #ce82ff;
+      --purple-dark: #a560e8;
+      --teal: #2ec4b6;
+      --teal-dark: #1fa397;
+      --pink: #ff6b9d;
+      --pink-dark: #e05282;
+      --bg: #ffffff;
+      --surface: #f7f7f7;
+      --border: #e5e5e5;
+      --text: #3c3c3c;
+      --muted: #777777;
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+      user-select: none;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      min-height: 100%;
+      font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+      background: #f0f4f8;
+      color: var(--text);
+      touch-action: manipulation;
+    }
+
+    .app-shell {
+      max-width: 480px;
+      margin: 0 auto;
+      min-height: 100vh;
+      background: var(--bg);
+      display: flex;
+      flex-direction: column;
+      position: relative;
+      box-shadow: 0 0 30px rgba(0,0,0,0.06);
+    }
+
+    /* 顶部状态栏 */
+    .hud {
+      position: sticky;
+      top: 0;
+      z-index: 20;
+      background: #fff;
+      border-bottom: 2px solid var(--border);
+      padding: 12px 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .hud-brand {
+      font-size: 17px;
+      font-weight: 900;
+      color: var(--green-dark);
+      letter-spacing: 0.3px;
+    }
+
+    .hud-stats {
+      display: flex;
+      gap: 12px;
+      font-size: 14px;
+      font-weight: 800;
+    }
+
+    .stat-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+    }
+    .stat-streak { color: var(--orange-dark); }
+    .stat-xp { color: var(--blue-dark); }
+    .stat-heart { color: var(--red); }
+
+    /* 视图切换 */
+    .view {
+      display: none;
+      flex: 1;
+      flex-direction: column;
+    }
+    .view.active {
+      display: flex;
+    }
+
+    /* 首页：闯关地图 */
+    .map-hero {
+      margin: 16px;
+      padding: 18px 20px;
+      border-radius: 20px;
+      background: linear-gradient(135deg, #58cc02, #2ec4b6);
+      color: #fff;
+      box-shadow: 0 6px 0 #3ea800;
+    }
+
+    .map-hero h1 {
+      margin: 0 0 4px;
+      font-size: 22px;
+      font-weight: 900;
+    }
+
+    .map-hero p {
+      margin: 0;
+      font-size: 13px;
+      opacity: 0.95;
+    }
+
+    .path-container {
+      padding: 20px 16px 40px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 22px;
+    }
+
+    .node-row {
+      width: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 16px;
+    }
+    .node-row.left { transform: translateX(-36px); }
+    .node-row.right { transform: translateX(36px); }
+
+    .node-btn {
+      width: 78px;
+      height: 74px;
+      border-radius: 50%;
+      border: none;
+      font-size: 32px;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      position: relative;
+      transition: transform 0.08s ease;
+    }
+    .node-btn:active {
+      transform: translateY(4px);
+    }
+
+    .node-btn.unlocked {
+      background: var(--green);
+      box-shadow: 0 7px 0 var(--green-dark);
+      color: #fff;
+    }
+    .node-btn.blue {
+      background: var(--blue);
+      box-shadow: 0 7px 0 var(--blue-dark);
+      color: #fff;
+    }
+    .node-btn.purple {
+      background: var(--purple);
+      box-shadow: 0 7px 0 var(--purple-dark);
+      color: #fff;
+    }
+    .node-btn.orange {
+      background: var(--orange);
+      box-shadow: 0 7px 0 var(--orange-dark);
+      color: #fff;
+    }
+    .node-btn.teal {
+      background: var(--teal);
+      box-shadow: 0 7px 0 var(--teal-dark);
+      color: #fff;
+    }
+    .node-btn.pink {
+      background: var(--pink);
+      box-shadow: 0 7px 0 var(--pink-dark);
+      color: #fff;
+    }
+
+    .node-meta {
+      text-align: left;
+      max-width: 150px;
+    }
+    .node-title {
+      font-size: 15px;
+      font-weight: 900;
+      color: var(--text);
+    }
+    .node-sub {
+      font-size: 12px;
+      color: var(--muted);
+      margin-top: 2px;
+    }
+    .node-stars {
+      font-size: 13px;
+      margin-top: 3px;
+    }
+
+    /* 答题区顶部进度条 */
+    .lesson-header {
+      padding: 14px 16px;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .close-btn {
+      border: none;
+      background: transparent;
+      font-size: 22px;
+      color: #afafaf;
+      cursor: pointer;
+      padding: 4px;
+      font-weight: 900;
+    }
+
+    .progress-track {
+      flex: 1;
+      height: 16px;
+      background: #e5e5e5;
+      border-radius: 999px;
+      overflow: hidden;
+    }
+
+    .progress-fill {
+      height: 100%;
+      width: 0%;
+      background: var(--green);
+      border-radius: 999px;
+      transition: width 0.3s ease;
+    }
+
+    .heart-badge {
+      font-size: 15px;
+      font-weight: 900;
+      color: var(--red);
+      white-space: nowrap;
+    }
+
+    /* 题目内容区 */
+    .lesson-body {
+      flex: 1;
+      padding: 12px 18px 130px;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .q-tag {
+      display: inline-block;
+      align-self: flex-start;
+      background: #eef6ff;
+      color: var(--blue-dark);
+      font-size: 12px;
+      font-weight: 800;
+      padding: 4px 10px;
+      border-radius: 999px;
+      margin-bottom: 10px;
+    }
+
+    .q-title {
+      font-size: 22px;
+      font-weight: 900;
+      margin: 0 0 18px;
+      line-height: 1.3;
+    }
+
+    /* 音频播放器 */
+    .audio-row {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 20px;
+    }
+
+    .audio-btn {
+      border: none;
+      background: var(--blue);
+      color: #fff;
+      box-shadow: 0 5px 0 var(--blue-dark);
+      border-radius: 16px;
+      padding: 12px 18px;
+      font-size: 16px;
+      font-weight: 800;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .audio-btn:active {
+      transform: translateY(3px);
+      box-shadow: 0 2px 0 var(--blue-dark);
+    }
+
+    .audio-btn.slow {
+      background: #fff;
+      color: var(--blue-dark);
+      border: 2px solid var(--border);
+      box-shadow: 0 4px 0 var(--border);
+    }
+
+    /* 立体选项按钮 */
+    .options-grid {
+      display: grid;
+      gap: 12px;
+    }
+
+    .opt-card {
+      width: 100%;
+      padding: 15px 16px;
+      border-radius: 16px;
+      border: 2px solid var(--border);
+      background: #fff;
+      box-shadow: 0 4px 0 var(--border);
+      font-size: 17px;
+      font-weight: 800;
+      color: var(--text);
+      text-align: left;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      transition: all 0.08s ease;
+    }
+
+    .opt-card:active {
+      transform: translateY(2px);
+      box-shadow: 0 2px 0 var(--border);
+    }
+
+    .opt-card.selected {
+      border-color: var(--blue);
+      background: #ddf4ff;
+      color: var(--blue-dark);
+      box-shadow: 0 4px 0 #84d8ff;
+    }
+
+    /* 配对题网格 */
+    .match-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+
+    .match-tile {
+      min-height: 62px;
+      padding: 10px;
+      border-radius: 16px;
+      border: 2px solid var(--border);
+      background: #fff;
+      box-shadow: 0 4px 0 var(--border);
+      font-size: 16px;
+      font-weight: 800;
+      color: var(--text);
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+    }
+    .match-tile.selected {
+      border-color: var(--blue);
+      background: #ddf4ff;
+      color: var(--blue-dark);
+      box-shadow: 0 4px 0 #84d8ff;
+    }
+    .match-tile.matched {
+      opacity: 0.35;
+      pointer-events: none;
+      background: #f0fdf4;
+      border-color: #bbf7d0;
+    }
+    .match-tile.wrong {
+      border-color: var(--red);
+      background: #ffdfe0;
+    }
+
+    /* 拼写组词 */
+    .answer-slot {
+      min-height: 64px;
+      border: 2px dashed #cbd5e1;
+      border-radius: 16px;
+      padding: 10px;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      align-items: center;
+      justify-content: center;
+      margin-bottom: 18px;
+      background: #f8fafc;
+    }
+
+    .letter-pool {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      justify-content: center;
+    }
+
+    .letter-chip {
+      min-width: 44px;
+      height: 46px;
+      padding: 0 12px;
+      border-radius: 12px;
+      border: 2px solid var(--border);
+      background: #fff;
+      box-shadow: 0 4px 0 var(--border);
+      font-size: 19px;
+      font-weight: 900;
+      cursor: pointer;
+    }
+    .letter-chip.used {
+      opacity: 0.25;
+      pointer-events: none;
+    }
+
+    /* 流利说跟读卡片 */
+    .speak-card {
+      background: #f8fafc;
+      border: 2px solid var(--border);
+      border-radius: 20px;
+      padding: 20px;
+      text-align: center;
+    }
+    .speak-emoji { font-size: 46px; margin-bottom: 8px; }
+    .speak-word { font-size: 28px; font-weight: 900; color: #0f172a; }
+    .speak-phonetic { font-size: 15px; color: var(--muted); margin: 4px 0 14px; }
+
+    .mic-btn {
+      width: 100%;
+      padding: 15px;
+      border-radius: 16px;
+      border: none;
+      background: var(--purple);
+      color: #fff;
+      box-shadow: 0 5px 0 var(--purple-dark);
+      font-size: 17px;
+      font-weight: 900;
+      cursor: pointer;
+      margin-bottom: 10px;
+    }
+    .mic-btn.recording {
+      background: var(--red);
+      box-shadow: 0 5px 0 var(--red-dark);
+      animation: pulse 0.9s infinite;
+    }
+
+    @keyframes pulse {
+      0%, 100% { transform: scale(1); }
+      50% { transform: scale(1.02); }
+    }
+
+    .speak-result {
+      margin-top: 10px;
+      font-size: 15px;
+      font-weight: 800;
+      color: var(--green-dark);
+    }
+
+    /* 底部反馈栏 */
+    .bottom-bar {
+      position: fixed;
+      bottom: 0;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 100%;
+      max-width: 480px;
+      padding: 14px 18px 20px;
+      background: #fff;
+      border-top: 2px solid var(--border);
+      z-index: 30;
+      transition: background 0.2s ease;
+    }
+
+    .bottom-bar.ok {
+      background: #d7ffb8;
+      border-top-color: #a5ed6e;
+    }
+    .bottom-bar.err {
+      background: #ffdfe0;
+      border-top-color: #ffb2b2;
+    }
+
+    .fb-text {
+      font-size: 16px;
+      font-weight: 900;
+      margin-bottom: 10px;
+      display: none;
+    }
+    .bottom-bar.ok .fb-text { display: block; color: var(--green-dark); }
+    .bottom-bar.err .fb-text { display: block; color: var(--red-dark); }
+
+    .cta-btn {
+      width: 100%;
+      height: 50px;
+      border: none;
+      border-radius: 16px;
+      background: var(--green);
+      color: #fff;
+      box-shadow: 0 5px 0 var(--green-dark);
+      font-size: 16px;
+      font-weight: 900;
+      letter-spacing: 0.5px;
+      cursor: pointer;
+    }
+    .cta-btn:disabled {
+      background: #e5e5e5;
+      color: #afafaf;
+      box-shadow: none;
+      cursor: not-allowed;
+    }
+    .bottom-bar.err .cta-btn {
+      background: var(--red);
+      box-shadow: 0 5px 0 var(--red-dark);
+    }
+
+    /* 通关结算页 */
+    .result-view {
+      padding: 40px 24px;
+      text-align: center;
+      align-items: center;
+      justify-content: center;
+    }
+    .result-trophy { font-size: 72px; margin-bottom: 10px; }
+    .result-stats {
+      width: 100%;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+      margin: 22px 0;
+    }
+    .res-box {
+      border: 2px solid var(--border);
+      border-radius: 16px;
+      padding: 14px;
+    }
+    .res-label { font-size: 12px; font-weight: 800; color: var(--muted); }
+    .res-val { font-size: 22px; font-weight: 900; color: var(--orange-dark); margin-top: 4px; }
+
+    .share-secondary {
+      width: 100%;
+      height: 48px;
+      margin-top: 10px;
+      border-radius: 16px;
+      border: 2px solid var(--blue);
+      background: #fff;
+      color: var(--blue-dark);
+      font-size: 15px;
+      font-weight: 900;
+      cursor: pointer;
+    }
+  </style>
+</head>
+<body>
+  <div class="app-shell">
+    <!-- 顶部状态栏 -->
+    <header class="hud" id="hudBar">
+      <div class="hud-brand">🦉 Eason学英语</div>
+      <div class="hud-stats">
+        <span class="stat-pill stat-streak">🔥 <span id="streakVal">1</span></span>
+        <span class="stat-pill stat-xp">⚡ <span id="xpVal">0</span></span>
+        <span class="stat-pill stat-heart">❤️ <span id="hudHearts">5</span></span>
+      </div>
+    </header>
+
+    <!-- 视图 1：闯关地图 -->
+    <main class="view active" id="mapView">
+      <div class="map-hero">
+        <h1>每日闯关学习路径</h1>
+        <p>6 大主题单元 · 听音、配对、拼写、跟读打分</p>
+      </div>
+      <div class="path-container" id="pathContainer"></div>
+    </main>
+
+    <!-- 视图 2：答题页面 -->
+    <main class="view" id="lessonView">
+      <div class="lesson-header">
+        <button class="close-btn" id="quitBtn" type="button">✕</button>
+        <div class="progress-track">
+          <div class="progress-fill" id="progressFill"></div>
+        </div>
+        <div class="heart-badge">❤️ <span id="lessonHearts">5</span></div>
+      </div>
+
+      <div class="lesson-body" id="lessonBody"></div>
+
+      <div class="bottom-bar" id="bottomBar">
+        <div class="fb-text" id="fbText"></div>
+        <button class="cta-btn" id="ctaBtn" type="button" disabled>检查答案</button>
+      </div>
+    </main>
+
+    <!-- 视图 3：结算页面 -->
+    <main class="view result-view" id="resultView">
+      <div class="result-trophy">🏆</div>
+      <h2 id="resTitle" style="margin:0;font-size:26px;">太棒了！闯关完成</h2>
+      <p style="color:#64748b;margin-top:6px;">你完成了本单元全部听、说、拼写练习</p>
+      <div class="result-stats">
+        <div class="res-box">
+          <div class="res-label">获得经验</div>
+          <div class="res-val" id="resXp">+40 XP</div>
+        </div>
+        <div class="res-box">
+          <div class="res-label">正确率</div>
+          <div class="res-val" id="resAcc" style="color:var(--green-dark)">100%</div>
+        </div>
+      </div>
+      <button class="cta-btn" id="backMapBtn" type="button">返回学习地图</button>
+      <button class="share-secondary" id="shareScoreBtn" type="button">📤 复制战绩分享给好友</button>
+    </main>
+  </div>
+
+  <script>
+    const UNITS = [
+      {
+        id: "fruit",
+        title: "水果乐园",
+        sub: "听音 · 配对 · 跟读",
+        emoji: "🍎",
+        color: "unlocked",
+        align: "",
+        words: [
+          { en: "apple", zh: "苹果", ph: "/ˈæp.əl/", emoji: "🍎" },
+          { en: "banana", zh: "香蕉", ph: "/bəˈnɑː.nə/", emoji: "🍌" },
+          { en: "orange", zh: "橙子", ph: "/ˈɒr.ɪndʒ/", emoji: "🍊" },
+          { en: "grape", zh: "葡萄", ph: "/ɡreɪp/", emoji: "🍇" }
+        ]
+      },
+      {
+        id: "animal",
+        title: "动物朋友",
+        sub: "拼写 · 听力 · 开口",
+        emoji: "🐼",
+        color: "blue",
+        align: "right",
+        words: [
+          { en: "panda", zh: "熊猫", ph: "/ˈpæn.də/", emoji: "🐼" },
+          { en: "cat", zh: "小猫", ph: "/kæt/", emoji: "🐱" },
+          { en: "dog", zh: "小狗", ph: "/dɒɡ/", emoji: "🐶" },
+          { en: "lion", zh: "狮子", ph: "/ˈlaɪ.ən/", emoji: "🦁" }
+        ]
+      },
+      {
+        id: "daily",
+        title: "生活用品",
+        sub: "高频词 · 词义速配",
+        emoji: "🎒",
+        color: "purple",
+        align: "left",
+        words: [
+          { en: "book", zh: "书本", ph: "/bʊk/", emoji: "📘" },
+          { en: "cup", zh: "杯子", ph: "/kʌp/", emoji: "🥤" },
+          { en: "bag", zh: "书包", ph: "/bæɡ/", emoji: "🎒" },
+          { en: "key", zh: "钥匙", ph: "/kiː/", emoji: "🔑" }
+        ]
+      },
+      {
+        id: "nature",
+        title: "自然奇观",
+        sub: "综合挑战 · 发音评分",
+        emoji: "🌈",
+        color: "orange",
+        align: "",
+        words: [
+          { en: "sun", zh: "太阳", ph: "/sʌn/", emoji: "☀️" },
+          { en: "moon", zh: "月亮", ph: "/muːn/", emoji: "🌙" },
+          { en: "star", zh: "星星", ph: "/stɑːr/", emoji: "⭐" },
+          { en: "tree", zh: "大树", ph: "/triː/", emoji: "🌳" }
+        ]
+      },
+      {
+        id: "transport",
+        title: "交通工具",
+        sub: "出行词汇 · 听音跟读",
+        emoji: "🚂",
+        color: "teal",
+        align: "right",
+        words: [
+          { en: "car", zh: "汽车", ph: "/kɑːr/", emoji: "🚗" },
+          { en: "bus", zh: "公交车", ph: "/bʌs/", emoji: "🚌" },
+          { en: "train", zh: "火车", ph: "/treɪn/", emoji: "🚂" },
+          { en: "boat", zh: "小船", ph: "/boʊt/", emoji: "⛵" }
+        ]
+      },
+      {
+        id: "colors",
+        title: "快乐颜色",
+        sub: "色彩词汇 · 拼写挑战",
+        emoji: "🎨",
+        color: "pink",
+        align: "left",
+        words: [
+          { en: "red", zh: "红色", ph: "/red/", emoji: "🟥" },
+          { en: "blue", zh: "蓝色", ph: "/bluː/", emoji: "🟦" },
+          { en: "green", zh: "绿色", ph: "/ɡriːn/", emoji: "🟩" },
+          { en: "yellow", zh: "黄色", ph: "/ˈjel.oʊ/", emoji: "🟨" }
+        ]
+      }
+    ];
+
+    const STORE_KEY = "eason_duolingo_pro_v2";
+    let profile = { xp: 0, streak: 1, hearts: 5, completed: {} };
+
+    function loadProfile() {
+      try {
+        const s = localStorage.getItem(STORE_KEY);
+        if (s) profile = { ...profile, ...JSON.parse(s) };
+      } catch (e) {}
+    }
+
+    function saveProfile() {
+      try {
+        localStorage.setItem(STORE_KEY, JSON.stringify(profile));
+      } catch (e) {}
+    }
+
+    let audioCtx = null;
+    function sfx(type) {
+      try {
+        if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+        if (audioCtx.state === "suspended") audioCtx.resume();
+        const now = audioCtx.currentTime;
+        const o = audioCtx.createOscillator();
+        const g = audioCtx.createGain();
+        o.connect(g); g.connect(audioCtx.destination);
+        if (type === "ok") {
+          o.type = "triangle";
+          o.frequency.setValueAtTime(523, now);
+          o.frequency.exponentialRampToValueAtTime(784, now + 0.14);
+          g.gain.setValueAtTime(0.14, now);
+          g.gain.exponentialRampToValueAtTime(0.001, now + 0.22);
+          o.start(now); o.stop(now + 0.23);
+        } else if (type === "err") {
+          o.type = "sawtooth";
+          o.frequency.setValueAtTime(190, now);
+          o.frequency.linearRampToValueAtTime(135, now + 0.18);
+          g.gain.setValueAtTime(0.12, now);
+          g.gain.exponentialRampToValueAtTime(0.001, now + 0.22);
+          o.start(now); o.stop(now + 0.23);
+        } else if (type === "win") {
+          [523, 659, 784, 1046].forEach((f, i) => {
+            const osc = audioCtx.createOscillator();
+            const gn = audioCtx.createGain();
+            osc.connect(gn); gn.connect(audioCtx.destination);
+            osc.type = "triangle";
+            osc.frequency.setValueAtTime(f, now + i * 0.08);
+            gn.gain.setValueAtTime(0.12, now + i * 0.08);
+            gn.gain.exponentialRampToValueAtTime(0.001, now + i * 0.08 + 0.25);
+            osc.start(now + i * 0.08); osc.stop(now + i * 0.08 + 0.26);
+          });
+        }
+      } catch (e) {}
+    }
+
+    // 在线发音优先 + 浏览器自带语音兜底
+    let currentOnlineAudio = null;
+    let speakSeq = 0;
+
+    function stopCurrentSpeak() {
+      speakSeq += 1;
+      if (currentOnlineAudio) {
+        try {
+          currentOnlineAudio.pause();
+          currentOnlineAudio.currentTime = 0;
+        } catch (e) {}
+        currentOnlineAudio = null;
+      }
+      if ("speechSynthesis" in window) {
+        try {
+          window.speechSynthesis.cancel();
+        } catch (e) {}
+      }
+    }
+
+    function fallbackSpeak(text, rate = 0.92) {
+      if (!("speechSynthesis" in window)) return;
+      try {
+        window.speechSynthesis.cancel();
+        const u = new SpeechSynthesisUtterance(text);
+        u.lang = "en-US";
+        u.rate = rate;
+        const voices = window.speechSynthesis.getVoices() || [];
+        const en = voices.find(v => v.lang === "en-US") || voices.find(v => v.lang && v.lang.startsWith("en"));
+        if (en) u.voice = en;
+        window.speechSynthesis.speak(u);
+      } catch (e) {}
+    }
+
+    function speak(text, rate = 0.92) {
+      stopCurrentSpeak();
+      const seq = speakSeq;
+      const cleanWord = encodeURIComponent(String(text || "").trim().toLowerCase());
+      if (!cleanWord) return;
+
+      const onlineUrl = `https://dict.youdao.com/dictvoice?audio=${cleanWord}&type=2`;
+      let settled = false;
+
+      const triggerFallback = () => {
+        if (settled || seq !== speakSeq) return;
+        settled = true;
+        clearTimeout(timeoutId);
+        fallbackSpeak(text, rate);
+      };
+
+      const timeoutId = setTimeout(triggerFallback, 1800);
+
+      try {
+        const audio = new Audio(onlineUrl);
+        currentOnlineAudio = audio;
+        audio.playbackRate = rate < 0.75 ? 0.75 : 1.0;
+
+        audio.oncanplaythrough = () => {
+          if (settled || seq !== speakSeq) return;
+          clearTimeout(timeoutId);
+          audio.play().catch(() => triggerFallback());
+        };
+
+        audio.onplay = () => {
+          settled = true;
+          clearTimeout(timeoutId);
+        };
+
+        audio.onended = () => {
+          settled = true;
+          clearTimeout(timeoutId);
+          if (currentOnlineAudio === audio) currentOnlineAudio = null;
+        };
+
+        audio.onerror = () => {
+          if (currentOnlineAudio === audio) currentOnlineAudio = null;
+          triggerFallback();
+        };
+
+        audio.load();
+      } catch (e) {
+        triggerFallback();
+      }
+    }
+
+    function shuffle(a) {
+      const b = a.slice();
+      for (let i = b.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [b[i], b[j]] = [b[j], b[i]];
+      }
+      return b;
+    }
+
+    function showView(id) {
+      document.querySelectorAll(".view").forEach(v => v.classList.remove("active"));
+      document.getElementById(id).classList.add("active");
+      document.getElementById("hudBar").style.display = id === "lessonView" ? "none" : "flex";
+    }
+
+    function renderHud() {
+      document.getElementById("streakVal").textContent = profile.streak;
+      document.getElementById("xpVal").textContent = profile.xp;
+      document.getElementById("hudHearts").textContent = profile.hearts;
+      document.getElementById("lessonHearts").textContent = profile.hearts;
+    }
+
+    function renderMap() {
+      renderHud();
+      const box = document.getElementById("pathContainer");
+      box.innerHTML = "";
+      UNITS.forEach((u, idx) => {
+        const row = document.createElement("div");
+        row.className = `node-row ${u.align}`;
+        const stars = profile.completed[u.id] || 0;
+        const starStr = stars > 0 ? "⭐".repeat(stars) : "未通关";
+        row.innerHTML = `
+          <button class="node-btn ${u.color}" type="button" data-idx="${idx}">${u.emoji}</button>
+          <div class="node-meta">
+            <div class="node-title">${u.title}</div>
+            <div class="node-sub">${u.sub}</div>
+            <div class="node-stars">${starStr}</div>
+          </div>
+        `;
+        row.querySelector("button").onclick = () => startUnit(idx);
+        box.appendChild(row);
+      });
+    }
+
+    // 闯关状态机
+    let lesson = {
+      unit: null,
+      questions: [],
+      qIdx: 0,
+      wrongCount: 0,
+      answered: false,
+      currentOk: false,
+      selectedOpt: null,
+      matchSelected: null,
+      matchLeft: 0,
+      builtLetters: []
+    };
+
+    function buildQuestions(unit) {
+      const ws = unit.words;
+      const qList = [];
+
+      qList.push({
+        type: "listen",
+        word: ws[0],
+        options: shuffle(ws).map(w => ({ label: `${w.emoji} ${w.zh}`, val: w.en }))
+      });
+
+      qList.push({
+        type: "match",
+        pairs: ws
+      });
+
+      const q3Word = ws[1];
+      qList.push({
+        type: "spell",
+        word: q3Word,
+        letters: shuffle(q3Word.en.split("").map((ch, i) => ({ ch, id: i })))
+      });
+
+      const q4Word = ws[2];
+      qList.push({
+        type: "speak",
+        word: q4Word
+      });
+
+      return qList;
+    }
+
+    function startUnit(idx) {
+      profile.hearts = 5;
+      lesson.unit = UNITS[idx];
+      lesson.questions = buildQuestions(lesson.unit);
+      lesson.qIdx = 0;
+      lesson.wrongCount = 0;
+      showView("lessonView");
+      renderQuestion();
+    }
+
+    function setFooter(mode, text, btnLabel, disabled) {
+      const bar = document.getElementById("bottomBar");
+      const fb = document.getElementById("fbText");
+      const btn = document.getElementById("ctaBtn");
+      bar.className = "bottom-bar" + (mode ? ` ${mode}` : "");
+      fb.textContent = text || "";
+      btn.textContent = btnLabel;
+      btn.disabled = disabled;
+    }
+
+    function renderQuestion() {
+      renderHud();
+      const q = lesson.questions[lesson.qIdx];
+      const pct = Math.round((lesson.qIdx / lesson.questions.length) * 100);
+      document.getElementById("progressFill").style.width = `${pct}%`;
+
+      lesson.answered = false;
+      lesson.selectedOpt = null;
+      lesson.builtLetters = [];
+
+      const body = document.getElementById("lessonBody");
+      body.innerHTML = "";
+
+      if (q.type === "listen") {
+        body.innerHTML = `
+          <span class="q-tag">🎧 听音选词</span>
+          <h2 class="q-title">听读音，选出正确的中文意思</h2>
+          <div class="audio-row">
+            <button class="audio-btn" id="playNormal" type="button">🔊 播放读音</button>
+            <button class="audio-btn slow" id="playSlow" type="button">🐢 慢速</button>
+          </div>
+          <div class="options-grid" id="optGrid"></div>
+        `;
+        document.getElementById("playNormal").onclick = () => speak(q.word.en, 0.92);
+        document.getElementById("playSlow").onclick = () => speak(q.word.en, 0.6);
+        setTimeout(() => speak(q.word.en, 0.92), 200);
+
+        const grid = document.getElementById("optGrid");
+        q.options.forEach(opt => {
+          const btn = document.createElement("button");
+          btn.type = "button";
+          btn.className = "opt-card";
+          btn.textContent = opt.label;
+          btn.onclick = () => {
+            if (lesson.answered) return;
+            grid.querySelectorAll(".opt-card").forEach(b => b.classList.remove("selected"));
+            btn.classList.add("selected");
+            lesson.selectedOpt = opt.val;
+            setFooter("", "", "检查答案", false);
+          };
+          grid.appendChild(btn);
+        });
+        setFooter("", "", "检查答案", true);
+      }
+
+      if (q.type === "match") {
+        lesson.matchSelected = null;
+        lesson.matchLeft = q.pairs.length;
+        const tiles = shuffle([
+          ...q.pairs.map((w, i) => ({ id: `en-${i}`, pair: i, type: "en", text: w.en, raw: w.en })),
+          ...q.pairs.map((w, i) => ({ id: `zh-${i}`, pair: i, type: "zh", text: `${w.emoji} ${w.zh}` }))
+        ]);
+        body.innerHTML = `
+          <span class="q-tag">🧩 词义速配</span>
+          <h2 class="q-title">依次点击对应的英文和中文</h2>
+          <div class="match-grid" id="matchGrid"></div>
+        `;
+        const grid = document.getElementById("matchGrid");
+        tiles.forEach(t => {
+          const btn = document.createElement("button");
+          btn.type = "button";
+          btn.className = "match-tile";
+          btn.textContent = t.text;
+          btn.onclick = () => {
+            if (btn.classList.contains("matched")) return;
+            if (t.type === "en") speak(t.raw, 0.92);
+            if (!lesson.matchSelected) {
+              lesson.matchSelected = { t, btn };
+              btn.classList.add("selected");
+              return;
+            }
+            const prev = lesson.matchSelected;
+            lesson.matchSelected = null;
+            prev.btn.classList.remove("selected");
+            if (prev.t.id === t.id) return;
+
+            if (prev.t.pair === t.pair && prev.t.type !== t.type) {
+              prev.btn.classList.add("matched");
+              btn.classList.add("matched");
+              sfx("ok");
+              lesson.matchLeft -= 1;
+              if (lesson.matchLeft === 0) {
+                lesson.answered = true;
+                lesson.currentOk = true;
+                setFooter("ok", "太棒了！全部配对完成 🎉", "继续", false);
+              }
+            } else {
+              sfx("err");
+              lesson.wrongCount += 1;
+              profile.hearts = Math.max(0, profile.hearts - 1);
+              renderHud();
+              prev.btn.classList.add("wrong");
+              btn.classList.add("wrong");
+              setTimeout(() => {
+                prev.btn.classList.remove("wrong");
+                btn.classList.remove("wrong");
+              }, 350);
+            }
+          };
+          grid.appendChild(btn);
+        });
+        setFooter("", "", "请先完成全部配对", true);
+      }
+
+      if (q.type === "spell") {
+        body.innerHTML = `
+          <span class="q-tag">✍️ 拼写组词</span>
+          <h2 class="q-title">请拼出「${q.word.emoji} ${q.word.zh}」的英文</h2>
+          <div class="audio-row">
+            <button class="audio-btn" id="spellAudio" type="button">🔊 听提示发音</button>
+          </div>
+          <div class="answer-slot" id="answerSlot"></div>
+          <div class="letter-pool" id="letterPool"></div>
+        `;
+        document.getElementById("spellAudio").onclick = () => speak(q.word.en, 0.85);
+        setTimeout(() => speak(q.word.en, 0.85), 200);
+
+        const slot = document.getElementById("answerSlot");
+        const pool = document.getElementById("letterPool");
+
+        function redrawSpell() {
+          slot.innerHTML = "";
+          lesson.builtLetters.forEach((item, idx) => {
+            const c = document.createElement("button");
+            c.type = "button";
+            c.className = "letter-chip";
+            c.textContent = item.ch;
+            c.onclick = () => {
+              if (lesson.answered) return;
+              lesson.builtLetters.splice(idx, 1);
+              redrawSpell();
+            };
+            slot.appendChild(c);
+          });
+          pool.innerHTML = "";
+          q.letters.forEach(item => {
+            const used = lesson.builtLetters.some(x => x.id === item.id);
+            const c = document.createElement("button");
+            c.type = "button";
+            c.className = "letter-chip" + (used ? " used" : "");
+            c.textContent = item.ch;
+            c.onclick = () => {
+              if (lesson.answered || used) return;
+              lesson.builtLetters.push(item);
+              redrawSpell();
+            };
+            pool.appendChild(c);
+          });
+          setFooter("", "", "检查答案", lesson.builtLetters.length === 0);
+        }
+        redrawSpell();
+      }
+
+      if (q.type === "speak") {
+        const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+        body.innerHTML = `
+          <span class="q-tag">🎙️ 口语跟读</span>
+          <h2 class="q-title">大声读出下面的单词</h2>
+          <div class="speak-card">
+            <div class="speak-emoji">${q.word.emoji}</div>
+            <div class="speak-word">${q.word.en}</div>
+            <div class="speak-phonetic">${q.word.ph} · ${q.word.zh}</div>
+            <button class="audio-btn" id="speakListen" type="button" style="margin-bottom:14px;">🔊 听标准示范</button>
+            <button class="mic-btn" id="micBtn" type="button">${SR ? "🎤 点击开始跟读" : "🎙️ 我已大声跟读（打卡）"}</button>
+            <div class="speak-result" id="speakResult"></div>
+          </div>
+        `;
+        document.getElementById("speakListen").onclick = () => speak(q.word.en, 0.85);
+        const micBtn = document.getElementById("micBtn");
+        const resEl = document.getElementById("speakResult");
+
+        micBtn.onclick = () => {
+          if (!SR) {
+            sfx("ok");
+            resEl.textContent = "发音打卡成功！获得 92 分 🌟";
+            lesson.answered = true;
+            lesson.currentOk = true;
+            setFooter("ok", "很棒！敢开口就是第一步", "完成本关", false);
+            return;
+          }
+          try {
+            const rec = new SR();
+            rec.lang = "en-US";
+            rec.interimResults = false;
+            micBtn.classList.add("recording");
+            micBtn.textContent = "正在聆听...";
+            rec.onresult = (e) => {
+              micBtn.classList.remove("recording");
+              micBtn.textContent = "🎤 再读一次";
+              const heard = (e.results[0][0].transcript || "").toLowerCase().trim();
+              const target = q.word.en.toLowerCase();
+              if (heard.includes(target)) {
+                sfx("ok");
+                resEl.textContent = `识别到 "${heard}" · 得分 98 分！🌟`;
+                lesson.answered = true;
+                lesson.currentOk = true;
+                setFooter("ok", "发音非常标准！", "完成本关", false);
+              } else {
+                resEl.textContent = `识别到 "${heard}"，再试一次读 "${target}" 哦`;
+                lesson.answered = true;
+                lesson.currentOk = true;
+                setFooter("ok", "不错哦！已记录跟读练习", "完成本关", false);
+              }
+            };
+            rec.onerror = () => {
+              micBtn.classList.remove("recording");
+              micBtn.textContent = "🎙️ 打卡跳过";
+              resEl.textContent = "当前浏览器未授权麦克风，点上方按钮即可打卡";
+              lesson.answered = true;
+              lesson.currentOk = true;
+              setFooter("ok", "已完成口语跟读环节", "完成本关", false);
+            };
+            rec.start();
+          } catch (e) {
+            resEl.textContent = "已为你完成口语打卡 🌟";
+            lesson.answered = true;
+            lesson.currentOk = true;
+            setFooter("ok", "已完成口语跟读环节", "完成本关", false);
+          }
+        };
+        setFooter("", "", "请先完成跟读或打卡", true);
+      }
+    }
+
+    document.getElementById("ctaBtn").onclick = () => {
+      const q = lesson.questions[lesson.qIdx];
+      if (!lesson.answered) {
+        let ok = false;
+        let correctText = "";
+        if (q.type === "listen") {
+          ok = lesson.selectedOpt === q.word.en;
+          correctText = `${q.word.en} = ${q.word.zh}`;
+        } else if (q.type === "spell") {
+          const typed = lesson.builtLetters.map(x => x.ch).join("").toLowerCase();
+          ok = typed === q.word.en.toLowerCase();
+          correctText = q.word.en;
+        }
+        lesson.answered = true;
+        lesson.currentOk = ok;
+        if (ok) {
+          sfx("ok");
+          setFooter("ok", "太棒了！回答正确 🎉", "继续", false);
+        } else {
+          sfx("err");
+          lesson.wrongCount += 1;
+          profile.hearts = Math.max(0, profile.hearts - 1);
+          renderHud();
+          setFooter("err", `再接再厉！正确答案是：${correctText}`, "继续", false);
+        }
+        return;
+      }
+
+      lesson.qIdx += 1;
+      if (lesson.qIdx >= lesson.questions.length) {
+        sfx("win");
+        const xpGain = 40;
+        profile.xp += xpGain;
+        const stars = lesson.wrongCount === 0 ? 3 : lesson.wrongCount === 1 ? 2 : 1;
+        profile.completed[lesson.unit.id] = Math.max(profile.completed[lesson.unit.id] || 0, stars);
+        saveProfile();
+
+        const total = lesson.questions.length + lesson.wrongCount;
+        const acc = Math.round((lesson.questions.length / total) * 100);
+        document.getElementById("resXp").textContent = `+${xpGain} XP`;
+        document.getElementById("resAcc").textContent = `${acc}%`;
+        document.getElementById("progressFill").style.width = "100%";
+        showView("resultView");
+      } else {
+        renderQuestion();
+      }
+    };
+
+    document.getElementById("quitBtn").onclick = () => {
+      stopCurrentSpeak();
+      showView("mapView");
+      renderMap();
+    };
+
+    document.getElementById("backMapBtn").onclick = () => {
+      stopCurrentSpeak();
+      showView("mapView");
+      renderMap();
+    };
+
+    document.getElementById("shareScoreBtn").onclick = async () => {
+      const url = location.href.startsWith("http") ? location.href : "【你的 Netlify 链接】";
+      const txt = `🦉 我在「Eason学英语 Pro」完成了「${lesson.unit.title}」闯关，累计 ${profile.xp} XP！手机点开就能玩：${url}`;
+      try {
+        await navigator.clipboard.writeText(txt);
+        alert("战绩文案已复制，快去微信粘贴分享吧！");
+      } catch (e) {
+        prompt("请复制下面的分享文案：", txt);
+      }
+    };
+
+    loadProfile();
+    renderMap();
+  </script>
+</body>
+</html>
